@@ -65,6 +65,14 @@
         <text class="iconfont icon-sunhuai myicon2"></text>吾悦工单
       </view>
     </view>
+    <view class="my-list-item" bindtap="goToWuyueReportList" wx:if="{{role == 37 || role == 38}}">
+      <view class="fr" style="margin-top:13px;">
+        <van-icon name="arrow" style="font-size: 18px;" />
+      </view>
+      <view>
+        <text class="iconfont icon-baoxian1 myicon2"></text>吾悦报案
+      </view>
+    </view>
 <!--    <view class="my-list-item" data-type="2" bindtap="goToCompareWsList">-->
 <!--      <view class="fr" style="margin-top:13px;">-->
 <!--        <van-icon name="arrow" style="font-size: 18px;" />-->

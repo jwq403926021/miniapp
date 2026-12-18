@@ -110,6 +110,14 @@
         吾悦
       </view>
     </view>
+    <view class="new-btn fl" bindtap="goToWuyueReportList" wx:if="{{role == 37 || role == 38}}">
+      <view>
+        <text class="iconfont icon-baoxian1 myicon"></text>
+      </view>
+      <view>
+        吾悦报案
+      </view>
+    </view>
 <!--    <view class="new-btn fl" bindtap="goToCompareWsForm" data-type="2" wx:if="{{role == 1}}">-->
 <!--      <view>-->
 <!--        <text class="iconfont icon-sunhuai myicon"></text>-->

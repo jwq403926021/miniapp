@@ -1,0 +1,212 @@
+<view class="wr-page wr-list-page">
+  <view class="list-hero">
+    <view class="list-hero-title">吾悦报案</view>
+    <view class="list-hero-desc">{{role == 38 ? '查看全部保险报案' : '查看我提交的保险报案'}}</view>
+  </view>
+
+  <view class="list-toolbar">
+    <view class="search-box">
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="输入工单号查询"
+        placeholder-class="wr-placeholder"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onKeywordSearch"
+      />
+    </view>
+    <view class="tool-btn {{hasActiveFilter ? 'is-active' : ''}}" bindtap="openFilter">
+      <text>筛选</text>
+      <text wx:if="{{activeFilterCount}}" class="filter-count">{{activeFilterCount}}</text>
+    </view>
+    <view class="tool-btn" bindtap="resetAll">重置</view>
+  </view>
+
+  <view wx:if="{{hasActiveFilter}}" class="filter-notice">
+    <text>已应用 {{activeFilterCount}} 项筛选条件</text>
+    <text class="filter-notice-link" bindtap="resetAll">清除</text>
+  </view>
+
+  <view class="list-body">
+    <view wx:if="{{loading && rows.length == 0}}" class="list-state">正在加载工单…</view>
+
+    <block wx:elif="{{rows.length}}">
+      <view
+        class="wr-card report-card"
+        wx:for="{{rows}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="openDetail"
+      >
+        <view class="report-card-head">
+          <view class="report-order">
+            <text class="report-order-label">工单号</text>
+            <text class="report-order-no">{{item.order_no || '-'}}</text>
+          </view>
+          <view class="wr-tag {{item._submitted ? 'wr-tag-green' : 'wr-tag-orange'}}">{{item._status_text}}</view>
+        </view>
+
+        <view class="report-meta">
+          <view class="meta-row">
+            <text class="meta-label">险种</text>
+            <text class="meta-value">{{item._type_name}}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">被保险人</text>
+            <text class="meta-value">{{item.insured_name || '-'}}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">出险时间</text>
+            <text class="meta-value">{{item.accident_time || '-'}}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">报案号</text>
+            <text class="meta-value">{{item.report_no || '-'}}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">报案人</text>
+            <text class="meta-value">{{item.reporter || '-'}}</text>
+          </view>
+        </view>
+
+        <view class="report-foot">
+          <text class="report-detail">查看详情 <text class="chevron">›</text></text>
+          <view
+            wx:if="{{item._submitted}}"
+            class="copy-mini"
+            data-index="{{index}}"
+            catchtap="onCopyRow"
+          >一键复制</view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:else class="list-empty">
+      <view class="list-empty-icon">险</view>
+      <view class="list-empty-title">{{hasActiveFilter ? '没有符合条件的工单' : '暂无工单'}}</view>
+      <view class="list-empty-desc">{{role == 37 ? '点击右下角“新建工单”开始报案' : '新的报案工单会显示在这里'}}</view>
+    </view>
+
+    <view wx:if="{{rows.length}}" class="load-more">
+      {{loading ? '加载中…' : (hasMore ? '上拉加载更多' : '已经到底了')}}
+    </view>
+  </view>
+
+  <view wx:if="{{role == 37}}" class="fab" bindtap="createNew">
+    <text class="fab-plus">＋</text>
+    <text>新建工单</text>
+  </view>
+
+  <view wx:if="{{showFilter}}" class="drawer-layer">
+    <view class="drawer-mask" bindtap="closeFilter" catchtouchmove="noop"></view>
+    <view class="filter-drawer" catchtap="noop">
+      <view class="drawer-head">
+        <text class="drawer-title">筛选工单</text>
+        <view class="drawer-close" bindtap="closeFilter">×</view>
+      </view>
+
+      <scroll-view scroll-y class="filter-scroll">
+        <view class="flt-section-title">保单及案件信息</view>
+        <view class="flt-line">
+          <text class="flt-label">工单号</text>
+          <input class="flt-input" value="{{filterDraft.order_no}}" placeholder="请输入工单号" placeholder-class="wr-placeholder" data-field="order_no" bindinput="onFilterInput" />
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">报案号</text>
+          <input class="flt-input" value="{{filterDraft.report_no}}" placeholder="请输入报案号" placeholder-class="wr-placeholder" data-field="report_no" bindinput="onFilterInput" />
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">保单号</text>
+          <input class="flt-input" value="{{filterDraft.policy_no}}" placeholder="请输入保单号" placeholder-class="wr-placeholder" data-field="policy_no" bindinput="onFilterInput" />
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">被保险人</text>
+          <input class="flt-input" value="{{filterDraft.insured_name}}" placeholder="请输入被保险人" placeholder-class="wr-placeholder" data-field="insured_name" bindinput="onFilterInput" />
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">险种</text>
+          <picker class="flt-picker" mode="selector" range="{{filterTypeLabels}}" value="{{filterTypeIndex}}" bindchange="onFilterTypeChange">
+            <view class="flt-picker-value {{filterTypeIndex ? '' : 'is-placeholder'}}">
+              <text>{{filterTypeLabels[filterTypeIndex] || '不限'}}</text>
+              <view class="flt-arrow"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">大区</text>
+          <picker class="flt-picker" mode="selector" range="{{filterRegionOptions}}" value="{{filterRegionIndex}}" bindchange="onFilterRegionChange">
+            <view class="flt-picker-value {{filterDraft.region ? '' : 'is-placeholder'}}">
+              <text>{{filterDraft.region || '不限'}}</text>
+              <view class="flt-arrow"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">省份</text>
+          <picker class="flt-picker {{filterDraft.region ? '' : 'is-disabled'}}" mode="selector" range="{{filterProvinceOptions}}" value="{{filterProvinceIndex}}" disabled="{{!filterDraft.region}}" bindchange="onFilterProvinceChange">
+            <view class="flt-picker-value {{filterDraft.province ? '' : 'is-placeholder'}}">
+              <text>{{filterDraft.province || '不限'}}</text>
+              <view class="flt-arrow"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="flt-line">
+          <text class="flt-label">城市</text>
+          <picker class="flt-picker {{filterDraft.province ? '' : 'is-disabled'}}" mode="selector" range="{{filterCityOptions}}" value="{{filterCityIndex}}" disabled="{{!filterDraft.province}}" bindchange="onFilterCityChange">
+            <view class="flt-picker-value {{filterDraft.city ? '' : 'is-placeholder'}}">
+              <text>{{filterDraft.city || '不限'}}</text>
+              <view class="flt-arrow"></view>
+            </view>
+          </picker>
+        </view>
+        <view wx:if="{{role == 37}}" class="flt-line">
+          <text class="flt-label">工单状态</text>
+          <picker class="flt-picker" mode="selector" range="{{filterStatusLabels}}" value="{{filterStatusIndex}}" bindchange="onFilterStatusChange">
+            <view class="flt-picker-value {{filterStatusIndex ? '' : 'is-placeholder'}}">
+              <text>{{filterStatusLabels[filterStatusIndex] || '不限'}}</text>
+              <view class="flt-arrow"></view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="flt-section-title flt-section-gap">时间范围</view>
+        <view class="flt-date-block">
+          <view class="flt-date-head">
+            <text class="flt-date-title">报案时间</text>
+            <text wx:if="{{filterDraft.report_time_from || filterDraft.report_time_to}}" class="flt-date-clear" data-from="report_time_from" data-to="report_time_to" bindtap="clearFilterRange">清除</text>
+          </view>
+          <view class="flt-date-range">
+            <picker class="flt-date-picker" mode="date" value="{{filterDraft.report_time_from}}" data-field="report_time_from" bindchange="onFilterDateChange">
+              <view class="flt-date-value {{filterDraft.report_time_from ? '' : 'is-placeholder'}}">{{filterDraft.report_time_from || '开始日期'}}</view>
+            </picker>
+            <text class="flt-date-sep">至</text>
+            <picker class="flt-date-picker" mode="date" value="{{filterDraft.report_time_to}}" data-field="report_time_to" bindchange="onFilterDateChange">
+              <view class="flt-date-value {{filterDraft.report_time_to ? '' : 'is-placeholder'}}">{{filterDraft.report_time_to || '结束日期'}}</view>
+            </picker>
+          </view>
+        </view>
+        <view class="flt-date-block">
+          <view class="flt-date-head">
+            <text class="flt-date-title">出险时间</text>
+            <text wx:if="{{filterDraft.accident_time_from || filterDraft.accident_time_to}}" class="flt-date-clear" data-from="accident_time_from" data-to="accident_time_to" bindtap="clearFilterRange">清除</text>
+          </view>
+          <view class="flt-date-range">
+            <picker class="flt-date-picker" mode="date" value="{{filterDraft.accident_time_from}}" data-field="accident_time_from" bindchange="onFilterDateChange">
+              <view class="flt-date-value {{filterDraft.accident_time_from ? '' : 'is-placeholder'}}">{{filterDraft.accident_time_from || '开始日期'}}</view>
+            </picker>
+            <text class="flt-date-sep">至</text>
+            <picker class="flt-date-picker" mode="date" value="{{filterDraft.accident_time_to}}" data-field="accident_time_to" bindchange="onFilterDateChange">
+              <view class="flt-date-value {{filterDraft.accident_time_to ? '' : 'is-placeholder'}}">{{filterDraft.accident_time_to || '结束日期'}}</view>
+            </picker>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="drawer-actions">
+        <button class="drawer-btn drawer-btn-secondary" bindtap="resetFilterDraft">重置</button>
+        <button class="drawer-btn drawer-btn-primary" bindtap="applyFilters">查询</button>
+      </view>
+    </view>
+  </view>
+</view>

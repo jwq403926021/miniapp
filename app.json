@@ -57,6 +57,13 @@
       ]
     },
     {
+      "root": "subpackage/wyreport/",
+      "pages": [
+        "wyreport-list/wyreport-list",
+        "wyreport-form/wyreport-form"
+      ]
+    },
+    {
       "root": "subpackage/wscompare/",
       "pages": [
         "new-my-list-ws/new-my-list-ws",

@@ -119,6 +119,11 @@ Page({
       url: '../../subpackage/wy/wy-form/wy-form'
     })
   },
+  goToWuyueReportList () {
+    wx.navigateTo({
+      url: '../../subpackage/wyreport/wyreport-list/wyreport-list'
+    })
+  },
   onLoad () {
     this.setData({
       isLogin: true,

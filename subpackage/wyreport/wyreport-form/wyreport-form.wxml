@@ -1,0 +1,236 @@
+<view class="wr-page report-form-page">
+  <view class="form-hero">
+    <view class="form-hero-main">
+      <view class="form-hero-title">{{pageTitle}}</view>
+      <view class="form-hero-desc">{{editable ? '请完善案件信息后暂存或提交' : '案件信息仅供查看'}}</view>
+    </view>
+    <view wx:if="{{hasStatus}}" class="form-status {{submitted ? 'is-submitted' : 'is-draft'}}">{{statusText}}</view>
+  </view>
+
+  <view class="form-body">
+    <view class="wr-card form-card">
+      <view class="section-head">
+        <view class="section-bar"></view>
+        <view class="section-title">保单信息</view>
+      </view>
+      <view wx:if="{{editable}}" class="section-tip">选择被保险人后，将自动带出保险公司、保单号及出险地点。</view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>险种</view>
+        <view class="form-control">
+          <picker wx:if="{{editable}}" class="control-picker" mode="selector" range="{{typeOptions}}" value="{{typeIndex}}" disabled="{{busy}}" bindchange="onTypeChange">
+            <view class="picker-inner {{typeLabel ? '' : 'is-placeholder'}}">
+              <text class="picker-text">{{typeLabel || '请选择险种'}}</text>
+              <view class="picker-arrow"></view>
+            </view>
+          </picker>
+          <view wx:else class="readonly-value">{{typeLabel || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>大区</view>
+        <view class="form-control">
+          <picker wx:if="{{editable}}" class="control-picker" mode="selector" range="{{regionOptions}}" value="{{regionIndex}}" disabled="{{busy || !regionOptions.length}}" bindchange="onRegionChange">
+            <view class="picker-inner {{form.region ? '' : 'is-placeholder'}}">
+              <text class="picker-text">{{form.region || '请选择大区'}}</text>
+              <view class="picker-arrow"></view>
+            </view>
+          </picker>
+          <view wx:else class="readonly-value">{{form.region || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>省份</view>
+        <view class="form-control">
+          <picker wx:if="{{editable}}" class="control-picker {{form.region ? '' : 'is-disabled'}}" mode="selector" range="{{provinceOptions}}" value="{{provinceIndex}}" disabled="{{busy || !form.region}}" bindchange="onProvinceChange">
+            <view class="picker-inner {{form.province ? '' : 'is-placeholder'}}">
+              <text class="picker-text">{{form.province || '请先选择大区'}}</text>
+              <view class="picker-arrow"></view>
+            </view>
+          </picker>
+          <view wx:else class="readonly-value">{{form.province || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>城市</view>
+        <view class="form-control">
+          <picker wx:if="{{editable}}" class="control-picker {{form.province ? '' : 'is-disabled'}}" mode="selector" range="{{cityOptions}}" value="{{cityIndex}}" disabled="{{busy || !form.province}}" bindchange="onCityChange">
+            <view class="picker-inner {{form.city ? '' : 'is-placeholder'}}">
+              <text class="picker-text">{{form.city || '请先选择省份'}}</text>
+              <view class="picker-arrow"></view>
+            </view>
+          </picker>
+          <view wx:else class="readonly-value">{{form.city || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>出险时间</view>
+        <view class="form-control">
+          <view wx:if="{{editable}}" class="datetime-control">
+            <picker class="datetime-picker date-part" mode="date" value="{{accidentDate}}" disabled="{{busy}}" bindchange="onAccidentDateChange">
+              <view class="datetime-box">
+                <text>{{accidentDate || '选择日期'}}</text>
+                <view class="picker-arrow"></view>
+              </view>
+            </picker>
+            <picker class="datetime-picker time-part" mode="time" value="{{accidentClock}}" disabled="{{busy}}" bindchange="onAccidentTimeChange">
+              <view class="datetime-box">
+                <text>{{accidentClock || '选择时间'}}</text>
+                <view class="picker-arrow"></view>
+              </view>
+            </picker>
+          </view>
+          <view wx:else class="readonly-value">{{form.accident_time || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>被保险人</view>
+        <view class="form-control">
+          <block wx:if="{{editable}}">
+            <view wx:if="{{policiesLoading}}" class="picker-inner is-placeholder">
+              <text class="picker-text">{{matchPlaceholder}}</text>
+            </view>
+            <picker wx:elif="{{policies.length}}" class="control-picker" mode="selector" range="{{policies}}" range-key="insured_name" value="{{policyIndex}}" disabled="{{busy}}" bindchange="onPolicyChange">
+              <view class="picker-inner {{form.insured_name ? '' : 'is-placeholder'}}">
+                <text class="picker-text">{{form.insured_name || '请选择被保险人'}}</text>
+                <view class="picker-arrow"></view>
+              </view>
+            </picker>
+            <view wx:else class="picker-inner is-placeholder">
+              <text class="picker-text">{{matchPlaceholder}}</text>
+            </view>
+          </block>
+          <view wx:else class="readonly-value">{{form.insured_name || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">保险公司</view>
+        <view class="form-control"><view class="readonly-value">{{form.insurance_company || '-'}}</view></view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">保单号</view>
+        <view class="form-control"><view class="readonly-value">{{form.policy_no || '-'}}</view></view>
+      </view>
+
+      <view class="form-row form-row-top">
+        <view class="form-label"><text class="required">*</text>出险地点</view>
+        <view class="form-control">
+          <input wx:if="{{editable}}" class="control-input" value="{{form.accident_address}}" data-field="accident_address" maxlength="500" disabled="{{busy}}" bindinput="onFieldInput" placeholder="选择被保险人后自动带出，可修改" placeholder-class="wr-placeholder" />
+          <view wx:else class="readonly-value">{{form.accident_address || '-'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="wr-card form-card">
+      <view class="section-head">
+        <view class="section-bar"></view>
+        <view class="section-title">案件信息</view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">工单号</view>
+        <view class="form-control"><view class="readonly-value {{form.order_no ? '' : 'is-muted'}}">{{form.order_no || '提交后生成'}}</view></view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">报案号</view>
+        <view class="form-control"><view class="readonly-value {{form.report_no ? '' : 'is-muted'}}">{{form.report_no || '提交后生成'}}</view></view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>报案时间</view>
+        <view class="form-control">
+          <view wx:if="{{editable}}" class="datetime-control">
+            <picker class="datetime-picker date-part" mode="date" value="{{reportDate}}" disabled="{{busy}}" bindchange="onReportDateChange">
+              <view class="datetime-box">
+                <text>{{reportDate || '选择日期'}}</text>
+                <view class="picker-arrow"></view>
+              </view>
+            </picker>
+            <picker class="datetime-picker time-part" mode="time" value="{{reportClock}}" disabled="{{busy}}" bindchange="onReportTimeChange">
+              <view class="datetime-box">
+                <text>{{reportClock || '选择时间'}}</text>
+                <view class="picker-arrow"></view>
+              </view>
+            </picker>
+          </view>
+          <view wx:else class="readonly-value">{{form.report_time || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>报案人</view>
+        <view class="form-control">
+          <input wx:if="{{editable}}" class="control-input" value="{{form.reporter}}" data-field="reporter" maxlength="100" disabled="{{busy}}" bindinput="onFieldInput" placeholder="请输入报案人" placeholder-class="wr-placeholder" />
+          <view wx:else class="readonly-value">{{form.reporter || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>电话</view>
+        <view class="form-control">
+          <input wx:if="{{editable}}" class="control-input" type="text" value="{{form.reporter_phone}}" data-field="reporter_phone" maxlength="40" disabled="{{busy}}" bindinput="onFieldInput" placeholder="请输入联系电话" placeholder-class="wr-placeholder" />
+          <view wx:else class="readonly-value">{{form.reporter_phone || '-'}}</view>
+        </view>
+      </view>
+
+      <view class="form-row form-row-top">
+        <view class="form-label"><text class="required">*</text>事件经过</view>
+        <view class="form-control">
+          <textarea wx:if="{{editable}}" class="form-textarea" value="{{form.accident_description}}" data-field="accident_description" maxlength="10000" auto-height disabled="{{busy}}" bindinput="onFieldInput" placeholder="请描述事件经过" placeholder-class="wr-placeholder"></textarea>
+          <view wx:else class="readonly-block">{{form.accident_description || '-'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="wr-card form-card media-card">
+      <view class="section-head media-head">
+        <view class="section-bar"></view>
+        <view class="section-title">案件附件<text class="section-optional">（选填）</text></view>
+        <view class="media-counts">照片 {{imageCount}} · 视频 {{videoCount}}</view>
+      </view>
+
+      <view wx:if="{{editable}}" class="media-toolbar">
+        <button class="upload-btn" disabled="{{busy}}" bindtap="chooseImages"><text class="upload-plus">＋</text>上传照片</button>
+        <button class="upload-btn" disabled="{{busy}}" bindtap="chooseVideo"><text class="upload-plus">＋</text>上传视频</button>
+      </view>
+      <view wx:if="{{editable}}" class="section-tip media-tip">新增或移除附件后，请暂存或提交。</view>
+
+      <view wx:if="{{media.length}}" class="media-grid">
+        <view class="media-item" wx:for="{{media}}" wx:key="key">
+          <view class="media-preview" data-key="{{item.key}}" bindtap="previewAttachment">
+            <image wx:if="{{item.kind == 'images' && item.path}}" class="media-image" src="{{item.path}}" mode="aspectFill" />
+            <image wx:elif="{{item.kind == 'videos' && item.thumb}}" class="media-image" src="{{item.thumb}}" mode="aspectFill" />
+            <view wx:else class="media-placeholder">
+              <view class="media-placeholder-badge">{{item.loading ? '…' : (item.kind == 'videos' ? '▶' : '图')}}</view>
+              <text class="media-placeholder-text">{{item.loadFailed ? '加载失败，点击重试' : (item.kind == 'videos' ? '视频附件' : '图片附件')}}</text>
+            </view>
+            <view wx:if="{{item.kind == 'videos' && (item.thumb || item.path)}}" class="media-play">
+              <view class="media-play-tri">▶</view>
+            </view>
+          </view>
+          <view class="media-name">{{item.name}}</view>
+          <view class="media-actions">
+            <text class="media-action" data-key="{{item.key}}" catchtap="previewAttachment">{{item.loading ? '加载中…' : '预览'}}</text>
+            <text class="media-action" data-key="{{item.key}}" catchtap="saveAttachment">保存</text>
+            <text wx:if="{{editable}}" class="media-action media-action-danger" data-key="{{item.key}}" catchtap="removeAttachment">移除</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="media-empty">{{editable ? '暂无附件，可上传照片或视频' : '暂无照片或视频'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{editable || submitted}}" class="bottom-bar">
+    <button wx:if="{{editable}}" class="footer-btn footer-btn-secondary" disabled="{{busy}}" loading="{{busy && savingAction == 'draft'}}" bindtap="onSaveDraft">暂存</button>
+    <button wx:if="{{editable}}" class="footer-btn footer-btn-primary" disabled="{{busy}}" loading="{{busy && savingAction == 'submit'}}" bindtap="onSubmit">提交案件</button>
+    <button wx:if="{{submitted}}" class="footer-btn footer-btn-primary" bindtap="onCopy">一键复制</button>
+  </view>
+</view>

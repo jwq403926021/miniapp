@@ -1,0 +1,47 @@
+page {
+  background: #f3f6fb;
+  color: #1f2d3d;
+}
+
+.wr-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  color: #1f2d3d;
+  font-size: 28rpx;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wr-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 28rpx rgba(24, 75, 140, 0.06);
+  box-sizing: border-box;
+}
+
+.wr-placeholder {
+  color: #a6b2c2;
+}
+
+.wr-tag {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: 24rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.wr-tag-green {
+  color: #138a54;
+  background: #e9f8f0;
+}
+
+.wr-tag-orange {
+  color: #bd7314;
+  background: #fff4e2;
+}
+
+.wr-tag-blue {
+  color: #166bd8;
+  background: #eaf3ff;
+}

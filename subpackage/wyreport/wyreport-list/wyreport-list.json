@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "吾悦报案",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 120,
+  "usingComponents": {}
+}

@@ -77,6 +77,11 @@ Page({
       url: '../../subpackage/wy/wy-list/wy-list'
     })
   },
+  goToWuyueReportList () {
+    wx.navigateTo({
+      url: '../../subpackage/wyreport/wyreport-list/wyreport-list'
+    })
+  },
   /**
    * 生命周期函数--监听页面加载
    */
