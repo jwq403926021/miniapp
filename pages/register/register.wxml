@@ -98,6 +98,7 @@
                         <van-radio custom-class="fl mr5" name="21">服务者</van-radio>
                         <van-radio custom-class="fl mr5" name="28">业主</van-radio>
                         <van-radio custom-class="fl mr5" name="29">物业</van-radio>
+                        <van-radio custom-class="fl mr5" name="37">吾悦人员</van-radio>
                     </van-radio-group>
                 </view>
             </view>

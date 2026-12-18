@@ -142,7 +142,7 @@ Page({
   async initPage () {
     try {
       const res = await api.init()
-      const data = res.data || {}
+      const data = res || {}
       const role = Number(data.role)
       const areas = Array.isArray(data.areas) ? data.areas : []
       this.setData({ role: role, areas: areas })
@@ -167,7 +167,7 @@ Page({
     const params = buildListParams(this.data.query, page, this.data.size)
     return api.list(params).then(res => {
       if (serial !== this.loadSerial) return
-      const data = res.data || {}
+      const data = res || {}
       const incoming = normalizeRows(data.rows)
       const rows = append ? this.data.rows.concat(incoming) : incoming
       const total = Number(data.total) || 0

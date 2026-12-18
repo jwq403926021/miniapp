@@ -127,6 +127,10 @@ function saveCase (action, fields, files) {
     if (uploadFiles.length) {
       wx.uploadFile({
         url: url,
+        // 开发者工具的基础库校验仍要求顶层 filePath/name 存在；
+        // 真正上传的文件列表由 files 提供（同一字段名 files）。
+        filePath: uploadFiles[0].path,
+        name: 'files',
         files: uploadFiles.map(file => ({ name: 'files', filePath: file.path })),
         header: { token: token },
         formData: fields,

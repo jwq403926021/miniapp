@@ -219,7 +219,7 @@ Page({
     wx.showLoading({ title: '加载中', mask: true })
     try {
       const res = await api.init()
-      const initData = res.data || {}
+      const initData = res || {}
       this.role = Number(initData.role)
       const areas = Array.isArray(initData.areas) ? initData.areas : []
       this.setData({ role: this.role, areas: areas })
@@ -407,7 +407,7 @@ Page({
     this.setData({ policiesLoading: true, matchPlaceholder: '匹配中…' })
     api.match({ region: region, province: province, city: city, type: Number(type), year: year }).then(res => {
       if (!this._alive || serial !== this._matchSerial) return
-      const rows = res.data && Array.isArray(res.data.rows) ? res.data.rows : []
+      const rows = res && Array.isArray(res.rows) ? res.rows : []
       let policyIndex = 0
       const policyId = this.data.form.policy_id
       if (policyId !== null && policyId !== undefined) {
