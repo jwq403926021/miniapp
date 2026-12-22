@@ -171,6 +171,14 @@
   word-break: break-all;
 }
 
+.progress-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .report-foot {
   display: flex;
   align-items: center;

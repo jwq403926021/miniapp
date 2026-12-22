@@ -9,12 +9,34 @@ const REQUIRED_KEYS = [
   'accident_time',
   'report_time',
   'accident_address',
+  'accident_type',
   'accident_description',
   'reporter',
   'reporter_phone'
 ]
 
 const TRIMMED_KEYS = ['accident_description', 'reporter', 'reporter_phone']
+
+const ACCIDENT_OPTIONS = [
+  { label: '人伤', value: '人伤', children: [{ label: '人伤', value: '人伤' }] },
+  {
+    label: '我司财产',
+    value: '我司财产',
+    children: ['玻璃破损', '管道损坏', '电梯', '其他设施设备损坏'].map(value => ({ label: value, value }))
+  },
+  {
+    label: '商户财产',
+    value: '商户财产',
+    children: ['装修损失', '货品损失', '其他损失'].map(value => ({ label: value, value }))
+  },
+  {
+    label: '顾客财产',
+    value: '顾客财产',
+    children: ['车辆', '其他财产损失'].map(value => ({ label: value, value }))
+  }
+]
+
+const ACCIDENT_PARENT_LABELS = ACCIDENT_OPTIONS.map(item => item.label)
 
 let mediaSeed = 0
 
@@ -35,6 +57,7 @@ function blankForm () {
     insurance_company: '',
     policy_no: '',
     accident_address: '',
+    accident_type: '',
     accident_description: '',
     reporter: '',
     reporter_phone: '',
@@ -43,7 +66,8 @@ function blankForm () {
     order_no: '',
     report_no: '',
     status: null,
-    attachments: ''
+    attachments: '',
+    case_progress: ''
   }
 }
 
@@ -51,6 +75,20 @@ function numberOrNull (value) {
   if (value === null || value === undefined || value === '') return null
   const number = Number(value)
   return isNaN(number) ? null : number
+}
+
+function buildAccidentPicker (value) {
+  const parts = String(value || '').split(' / ')
+  let parentIndex = ACCIDENT_OPTIONS.findIndex(item => item.value === parts[0])
+  if (parentIndex < 0) parentIndex = 0
+  const children = ACCIDENT_OPTIONS[parentIndex].children
+  let childIndex = children.findIndex(item => item.value === parts[1])
+  if (childIndex < 0) childIndex = 0
+  return {
+    accidentPickerColumns: [ACCIDENT_PARENT_LABELS, children.map(item => item.label)],
+    accidentPickerIndex: [parentIndex, childIndex],
+    accidentTypeLabel: value || ''
+  }
 }
 
 function normalizeForm (raw) {
@@ -69,6 +107,7 @@ function normalizeForm (raw) {
     insurance_company: raw.insurance_company || '',
     policy_no: raw.policy_no || '',
     accident_address: raw.accident_address || '',
+    accident_type: raw.accident_type || '',
     accident_description: raw.accident_description || '',
     reporter: raw.reporter || '',
     reporter_phone: raw.reporter_phone || '',
@@ -77,7 +116,8 @@ function normalizeForm (raw) {
     order_no: raw.order_no || '',
     report_no: raw.report_no || '',
     status: raw.status === null || raw.status === undefined || raw.status === '' ? null : raw.status,
-    attachments: String(attachments)
+    attachments: String(attachments),
+    case_progress: raw.case_progress || ''
   }
 }
 
@@ -182,7 +222,13 @@ Page({
     matchPlaceholder: '请先选择险种、地区和出险时间',
     media: [],
     imageCount: 0,
-    videoCount: 0
+    videoCount: 0,
+    accidentPickerColumns: [ACCIDENT_PARENT_LABELS, ACCIDENT_OPTIONS[0].children.map(item => item.label)],
+    accidentPickerIndex: [0, 0],
+    accidentTypeLabel: '',
+    progressDraft: '',
+    progressChanged: false,
+    savingProgress: false
   },
 
   onLoad (options) {
@@ -254,13 +300,14 @@ Page({
   applyForm (form, options) {
     options = options || {}
     const ui = buildFormUi(form, this.data.areas)
+    const accidentUi = buildAccidentPicker(form.accident_type)
     const hasStatus = form.status !== null && form.status !== undefined && form.status !== ''
     const submitted = hasStatus && Boolean(Number(form.status))
     const reportParts = api.splitDateTime(form.report_time)
     const accidentParts = api.splitDateTime(form.accident_time)
     const media = this.buildMediaFromAttachments(form.attachments)
     const title = options.title || '吾悦工单'
-    const data = Object.assign({}, ui, {
+    const data = Object.assign({}, ui, accidentUi, {
       form: form,
       editable: Boolean(options.editable),
       submitted: submitted,
@@ -273,7 +320,10 @@ Page({
       accidentClock: accidentParts.clock,
       media: media,
       imageCount: countMedia(media, 'images'),
-      videoCount: countMedia(media, 'videos')
+      videoCount: countMedia(media, 'videos'),
+      progressDraft: form.case_progress || '',
+      progressChanged: false,
+      savingProgress: false
     })
     if (options.resetPolicies !== false) {
       data.policies = []
@@ -373,6 +423,39 @@ Page({
     const form = Object.assign({}, this.data.form, { city: city })
     this.setData(Object.assign({ form: form }, buildFormUi(form, this.data.areas)))
     this.matchPolicies(true)
+  },
+
+  onAccidentColumnChange (event) {
+    if (!this.data.editable || this.data.busy) return
+    const column = Number(event.detail.column)
+    const index = Number(event.detail.value)
+    if (column === 0) {
+      const parent = ACCIDENT_OPTIONS[index]
+      if (!parent) return
+      this.setData({
+        accidentPickerColumns: [ACCIDENT_PARENT_LABELS, parent.children.map(item => item.label)],
+        accidentPickerIndex: [index, 0]
+      })
+      return
+    }
+    const pickerIndex = this.data.accidentPickerIndex.slice()
+    pickerIndex[1] = index
+    this.setData({ accidentPickerIndex: pickerIndex })
+  },
+
+  onAccidentTypeChange (event) {
+    if (!this.data.editable || this.data.busy) return
+    const indexes = event.detail.value || []
+    const parent = ACCIDENT_OPTIONS[Number(indexes[0])]
+    if (!parent) return
+    const child = parent.children[Number(indexes[1])] || parent.children[0]
+    const value = parent.value + ' / ' + child.value
+    const form = Object.assign({}, this.data.form, { accident_type: value })
+    this.setData(Object.assign({ form: form }, buildAccidentPicker(value)))
+  },
+
+  onAccidentPickerCancel () {
+    this.setData(buildAccidentPicker(this.data.form.accident_type))
   },
 
   matchPolicies (reset) {
@@ -656,6 +739,42 @@ Page({
         this.updateMedia(this.data.media.filter(item => item.key !== key))
       }
     })
+  },
+
+  onProgressInput (event) {
+    if (this.data.role !== 38 || !this.data.submitted || this.data.savingProgress) return
+    const value = event.detail.value || ''
+    this.setData({
+      progressDraft: value,
+      progressChanged: value.trim() !== (this.data.form.case_progress || '')
+    })
+  },
+
+  async onSaveProgress () {
+    if (this.data.savingProgress || this.data.role !== 38 || !this.data.submitted) return
+    const value = String(this.data.progressDraft || '').trim()
+    const current = this.data.form.case_progress || ''
+    if (value === current) {
+      this.setData({ progressDraft: current, progressChanged: false })
+      return
+    }
+    this.setData({ savingProgress: true })
+    try {
+      const res = await api.saveProgress(this.data.form.id, value)
+      const savedProgress = res && res.case_progress !== undefined && res.case_progress !== null
+        ? String(res.case_progress)
+        : value
+      this.setData({
+        progressDraft: savedProgress,
+        progressChanged: false,
+        savingProgress: false,
+        'form.case_progress': savedProgress
+      })
+      wx.showToast({ title: '案件进展已更新', icon: 'success', duration: 1600 })
+    } catch (error) {
+      this.setData({ savingProgress: false })
+      this.showError(error, '更新案件进展失败')
+    }
   },
 
   async save (submit) {

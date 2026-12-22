@@ -181,6 +181,19 @@
         </view>
       </view>
 
+      <view class="form-row">
+        <view class="form-label"><text class="required">*</text>出险类型</view>
+        <view class="form-control">
+          <picker wx:if="{{editable}}" class="control-picker" mode="multiSelector" range="{{accidentPickerColumns}}" value="{{accidentPickerIndex}}" disabled="{{busy}}" bindcolumnchange="onAccidentColumnChange" bindchange="onAccidentTypeChange" bindcancel="onAccidentPickerCancel">
+            <view class="picker-inner {{accidentTypeLabel ? '' : 'is-placeholder'}}">
+              <text class="picker-text">{{accidentTypeLabel || '请选择出险类型'}}</text>
+              <view class="picker-arrow"></view>
+            </view>
+          </picker>
+          <view wx:else class="readonly-value">{{form.accident_type || '未填写'}}</view>
+        </view>
+      </view>
+
       <view class="form-row form-row-top">
         <view class="form-label"><text class="required">*</text>事件经过</view>
         <view class="form-control">
@@ -188,6 +201,20 @@
           <view wx:else class="readonly-block">{{form.accident_description || '-'}}</view>
         </view>
       </view>
+    </view>
+
+    <view wx:if="{{submitted}}" class="wr-card form-card progress-card">
+      <view class="section-head">
+        <view class="section-bar"></view>
+        <view class="section-title">案件进展</view>
+      </view>
+      <block wx:if="{{role == 38}}">
+        <textarea class="progress-textarea" value="{{progressDraft}}" maxlength="2000" disabled="{{savingProgress}}" bindinput="onProgressInput" placeholder="填写最新案件进展，最多 2000 个字符" placeholder-class="wr-placeholder"></textarea>
+        <view class="progress-actions">
+          <button class="progress-save-btn" loading="{{savingProgress}}" disabled="{{savingProgress || !progressChanged}}" bindtap="onSaveProgress">保存进展</button>
+        </view>
+      </block>
+      <view wx:else class="progress-readonly">{{form.case_progress || '暂无进展'}}</view>
     </view>
 
     <view class="wr-card form-card media-card">

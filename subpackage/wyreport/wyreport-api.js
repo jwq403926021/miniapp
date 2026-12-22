@@ -23,6 +23,7 @@ const COPY_FIELDS = [
   { key: 'accident_time', label: '出险时间', date: true },
   { key: 'insured_name', label: '被保险人' },
   { key: 'accident_address', label: '出险地点' },
+  { key: 'accident_type', label: '出险类型', optional: true },
   { key: 'accident_description', label: '事件经过' },
   { key: 'reporter', label: '报案人' },
   { key: 'reporter_phone', label: '电话' }
@@ -175,6 +176,44 @@ function saveCase (action, fields, files) {
   })
 }
 
+/**
+ * 更新已提交案件的进展。与 PC 端一致，使用 multipart/form-data
+ * 提交 id 和 case_progress 两个字段。
+ */
+function saveProgress (id, caseProgress) {
+  const url = constants.domain + API_PREFIX + '/progress'
+  const token = wx.getStorageSync('token') || ''
+  const boundary = '----WuyueReportBoundary' + Date.now() + Math.floor(Math.random() * 100000)
+  const fields = {
+    id: id === null || id === undefined ? '' : String(id),
+    case_progress: caseProgress === null || caseProgress === undefined ? '' : String(caseProgress)
+  }
+
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url: url,
+      method: 'POST',
+      data: buildMultipartBody(fields, boundary),
+      header: {
+        token: token,
+        'Content-Type': 'multipart/form-data; boundary=' + boundary
+      },
+      timeout: 30000,
+      success: res => {
+        const body = parseBody(res.data)
+        if (res.statusCode >= 200 && res.statusCode < 300 && body.code == 0) {
+          resolve(body)
+        } else {
+          reject(responseError(body, '更新案件进展失败（HTTP ' + res.statusCode + '）'))
+        }
+      },
+      fail: err => {
+        reject(new Error((err && err.errMsg) || '更新案件进展失败，请稍后重试'))
+      }
+    })
+  })
+}
+
 function getHeader (headers, name) {
   const wanted = name.toLowerCase()
   const keys = Object.keys(headers || {})
@@ -291,7 +330,10 @@ function formatCopyValue (field, row) {
 
 function buildCopyText (row) {
   row = row || {}
-  return COPY_FIELDS.map(field => field.label + '：' + formatCopyValue(field, row)).join('\n')
+  return COPY_FIELDS
+    .filter(field => !field.optional || row[field.key])
+    .map(field => field.label + '：' + formatCopyValue(field, row))
+    .join('\n')
 }
 
 module.exports = {
@@ -303,6 +345,7 @@ module.exports = {
   match,
   info,
   saveCase,
+  saveProgress,
   downloadMedia,
   formatNow,
   splitDateTime,

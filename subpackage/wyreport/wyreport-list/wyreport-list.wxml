@@ -68,6 +68,10 @@
             <text class="meta-label">报案人</text>
             <text class="meta-value">{{item.reporter || '-'}}</text>
           </view>
+          <view class="meta-row">
+            <text class="meta-label">案件进展</text>
+            <text class="meta-value progress-preview">{{item.case_progress || '-'}}</text>
+          </view>
         </view>
 
         <view class="report-foot">
