@@ -204,6 +204,61 @@
                 </view>
             </block>
 
+            <block wx:if="{{registeInfo.role == 37 && !isOurUser}}">
+                <view class="weui-cell weui-cell_select">
+                    <view class="weui-cell__hd weui-cell__hd_in-select-after">
+                        <view class="weui-label">公司类型</view>
+                    </view>
+                    <view class="weui-cell__bd">
+                        <picker bindchange="companyTypeChange" value="{{companyTypeIndex}}"
+                                range="{{companyTypeList}}">
+                            <view class="picker weui-select weui-select_in-select-after">
+                                {{companyTypeLabel || '请选择公司类型'}}
+                            </view>
+                        </picker>
+                    </view>
+                </view>
+                <view class="weui-cell weui-cell_select">
+                    <view class="weui-cell__hd weui-cell__hd_in-select-after">
+                        <view class="weui-label">公司级别</view>
+                    </view>
+                    <view class="weui-cell__bd">
+                        <picker bindchange="companyLevelChange" value="{{companyLevel}}"
+                                range="{{companyLevelList}}">
+                            <view class="picker weui-select weui-select_in-select-after">
+                                {{companyLevelLabel || '请选择公司级别'}}
+                            </view>
+                        </picker>
+                    </view>
+                </view>
+                <view class="weui-cell weui-cell_select" wx:if="{{registeInfo.companyType == 2}}">
+                    <view class="weui-cell__hd weui-cell__hd_in-select-after">
+                        <view class="weui-label">公司小类</view>
+                    </view>
+                    <view class="weui-cell__bd">
+                        <picker bindchange="companySubCategoryChange" value="{{companySubCategory}}"
+                                range="{{companySubCategoryList}}">
+                            <view class="picker weui-select weui-select_in-select-after">
+                                {{companySubCategoryLabel || '请选择公司小类'}}
+                            </view>
+                        </picker>
+                    </view>
+                </view>
+                <view class="weui-cell weui-cell_select">
+                    <view class="weui-cell__hd weui-cell__hd_in-select-after">
+                        <view class="weui-label">公司名称</view>
+                    </view>
+                    <view class="weui-cell__bd" bindtap="checkCompanyNameList">
+                        <picker bindchange="companyNameChange" value="{{companyName}}"
+                                range="{{companyNameList}}">
+                            <view class="picker weui-select weui-select_in-select-after">
+                                {{companyNameLabel || '请选择公司名称'}}
+                            </view>
+                        </picker>
+                    </view>
+                </view>
+            </block>
+
             <view class="weui-cell weui-cell_input" wx:if="{{!isOurUser}}">
                 <view class="weui-cell__hd">
                     <view class="weui-label">邀请码</view>

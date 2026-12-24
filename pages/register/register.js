@@ -10,7 +10,9 @@ Page({
 
     companyCategory: '0',
     companyCategoryLabel: '保险公司',
-    // companyCategoryList: [],
+    companyTypeList: [],
+    companyTypeIndex: 0,
+    companyTypeLabel: '',
 
     companySubCategory: '',
     companySubCategoryLabel: '',
@@ -54,9 +56,39 @@ Page({
     isModifyPhone: true
   },
   onChange(event) {
-    this.setData({
-      'registeInfo.role': event.detail
-    });
+    const role = event.detail
+    const update = {
+      'registeInfo.role': role
+    }
+    if (role == 37 || role == 1) {
+      Object.assign(update, {
+        'registeInfo.insurance': '',
+        'registeInfo.companyNameCode': '',
+        companyLevel: '',
+        companyLevelLabel: '',
+        companySubCategory: '',
+        companySubCategoryLabel: '',
+        companyName: '',
+        companyNameLabel: '',
+        companyNameList: []
+      })
+      this.companyNameSourceData = []
+    }
+    if (role == 37) {
+      Object.assign(update, {
+        'registeInfo.companyType': '',
+        companyTypeIndex: 0,
+        companyTypeLabel: ''
+      })
+    } else if (role == 1) {
+      const index = (this.data.companyTypeList || []).indexOf('保险公司')
+      Object.assign(update, {
+        'registeInfo.companyType': '2',
+        companyTypeIndex: index >= 0 ? index : 0,
+        companyTypeLabel: index >= 0 ? this.data.companyTypeList[index] : '保险公司'
+      })
+    }
+    this.setData(update);
   },
   onShow: function () {
     let value = wx.getStorageSync('status')
@@ -127,6 +159,7 @@ Page({
     })
     this.initArea()
     this.initCompanySubCategory()
+    this.initCompanyType()
   },
   getRegionLabel () {
     let arr = []
@@ -165,6 +198,38 @@ Page({
       }
     })
   },
+  initCompanyType () {
+    let _this = this
+    util.request({
+      path: '/sys/industry/all',
+      method: 'GET'
+    }, function (err, res) {
+      if (res && res.code == 0) {
+        _this.companyTypeSourceData = res.data || []
+        _this.setData({
+          'companyTypeList': _this.companyTypeSourceData.map(item => { return item.name })
+        })
+      }
+    })
+  },
+  companyTypeChange (data) {
+    let companyType = (this.companyTypeSourceData || [])[data.detail.value]
+    if (!companyType) return
+    this.companyNameSourceData = []
+    this.setData({
+      companyTypeIndex: data.detail.value,
+      companyTypeLabel: companyType.name,
+      'registeInfo.companyType': companyType.id + '',
+      'registeInfo.insurance': '',
+      'registeInfo.companyNameCode': '',
+      companySubCategory: '',
+      companySubCategoryLabel: '',
+      companyName: '',
+      companyNameLabel: '',
+      companyNameList: []
+    })
+    this.initCompanyName()
+  },
   companySubCategoryChange (data) {
     this.setData({
       'registeInfo.insurance': this.companySubSourceData[data.detail.value].id,
@@ -187,6 +252,14 @@ Page({
     }
   },
   initCompanyName () {
+    let hasLevel = this.data.companyLevel !== '' && this.data.companyLevel !== null && this.data.companyLevel !== undefined
+    let hasInsurance = this.data.registeInfo.companyType != 2 || !!this.data.registeInfo.insurance
+    if (!this.data.registeInfo.companyType || !hasLevel || !hasInsurance ||
+      !this.data.registeInfo.provinceCode || !this.data.registeInfo.cityCode || !this.data.registeInfo.townCode) {
+      this.companyNameSourceData = []
+      this.setData({ companyNameList: [] })
+      return
+    }
     let _this = this
     let data = {
       industryCode: this.data.registeInfo.companyType,
@@ -313,8 +386,46 @@ Page({
         return false
       }
     }
+    if (this.data.registeInfo.role == 37) {
+      if (!this.data.registeInfo.companyType) {
+        wx.showToast({
+          mask: true,
+          title: '公司类型不能为空',
+          icon: 'none',
+          duration: 2000
+        })
+        return false
+      }
+      if (this.data.companyLevel === '' || this.data.companyLevel === null || this.data.companyLevel === undefined) {
+        wx.showToast({
+          mask: true,
+          title: '公司级别不能为空',
+          icon: 'none',
+          duration: 2000
+        })
+        return false
+      }
+      if (this.data.registeInfo.companyType == 2 && !this.data.registeInfo.insurance) {
+        wx.showToast({
+          mask: true,
+          title: '公司小类不能为空',
+          icon: 'none',
+          duration: 2000
+        })
+        return false
+      }
+      if (!this.data.registeInfo.companyNameCode) {
+        wx.showToast({
+          mask: true,
+          title: '公司名称不能为空',
+          icon: 'none',
+          duration: 2000
+        })
+        return false
+      }
+    }
     let params = Object.assign({}, this.data.registeInfo)
-    if (this.data.registeInfo.role != 1) {
+    if (this.data.registeInfo.role != 1 && this.data.registeInfo.role != 37) {
       delete params['companyNameCode']
       delete params['companyType']
       delete params['insurance']

@@ -6,6 +6,25 @@
     您好：服务者，请您联系管理维护您的角色
   </view>
   <view wx:else class="index-btn-wrap">
+    <block wx:if="{{role == 37 || role == 38}}">
+      <view class="new-btn fl" bindtap="goToWuyueReportList">
+        <view>
+          <text class="iconfont icon-baoxian1 myicon"></text>
+        </view>
+        <view>
+          吾悦报案
+        </view>
+      </view>
+      <view class="new-btn fl" bindtap="goToFeedback">
+        <view>
+          <text class="iconfont icon-yijianfankui myicon"></text>
+        </view>
+        <view>
+          意见反馈
+        </view>
+      </view>
+    </block>
+    <block wx:else>
     <view class="new-btn fl" bindtap="goToNewWsForm" data-type="1" wx:if="{{role == 1}}">
       <view>
         <text class="iconfont icon-sunhuai myicon"></text>
@@ -102,22 +121,6 @@
         沪家保
       </view>
     </view>
-    <view class="new-btn fl" bindtap="goToWYform" wx:if="{{role == 37}}">
-      <view>
-        <text class="iconfont icon-fangwuxinxi myicon"></text>
-      </view>
-      <view>
-        吾悦
-      </view>
-    </view>
-    <view class="new-btn fl" bindtap="goToWuyueReportList" wx:if="{{role == 37 || role == 38}}">
-      <view>
-        <text class="iconfont icon-baoxian1 myicon"></text>
-      </view>
-      <view>
-        吾悦报案
-      </view>
-    </view>
 <!--    <view class="new-btn fl" bindtap="goToCompareWsForm" data-type="2" wx:if="{{role == 1}}">-->
 <!--      <view>-->
 <!--        <text class="iconfont icon-sunhuai myicon"></text>-->
@@ -169,5 +172,6 @@
 <!--    <view class="new-btn fl" bindtap="goToWebview">-->
 <!--        webview demo-->
 <!--    </view>-->
+    </block>
   </view>
 </view>
