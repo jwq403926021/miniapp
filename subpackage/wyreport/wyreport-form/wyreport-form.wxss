@@ -264,6 +264,13 @@
   line-height: 1.65;
 }
 
+.glass-tip {
+  margin-bottom: 10rpx;
+  color: #a65300;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
 .media-card {
   padding-bottom: 22rpx;
 }
@@ -487,13 +494,37 @@
   background: #a9c9f5;
 }
 
-.progress-readonly {
-  padding: 8rpx 2rpx 10rpx;
+.progress-subtitle {
+  margin: 24rpx 0 12rpx;
+  color: #142d4b;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.amount-control {
+  display: flex;
+  align-items: center;
+  height: 76rpx;
+  padding: 0 20rpx;
+  background: #f5f8fd;
+  border-radius: 14rpx;
+  box-sizing: border-box;
+}
+
+.amount-input {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  line-height: 76rpx;
   color: #1e3854;
   font-size: 27rpx;
-  line-height: 1.75;
-  white-space: pre-wrap;
-  word-break: break-word;
+}
+
+.amount-unit {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  color: #6f829a;
+  font-size: 26rpx;
 }
 
 .bottom-bar {

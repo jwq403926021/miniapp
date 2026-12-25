@@ -67,7 +67,8 @@ function blankForm () {
     report_no: '',
     status: null,
     attachments: '',
-    case_progress: ''
+    case_progress: '',
+    filing_amount: ''
   }
 }
 
@@ -75,6 +76,10 @@ function numberOrNull (value) {
   if (value === null || value === undefined || value === '') return null
   const number = Number(value)
   return isNaN(number) ? null : number
+}
+
+function amountText (value) {
+  return value === null || value === undefined ? '' : String(value)
 }
 
 function buildAccidentPicker (value) {
@@ -117,7 +122,8 @@ function normalizeForm (raw) {
     report_no: raw.report_no || '',
     status: raw.status === null || raw.status === undefined || raw.status === '' ? null : raw.status,
     attachments: String(attachments),
-    case_progress: raw.case_progress || ''
+    case_progress: raw.case_progress || '',
+    filing_amount: raw.filing_amount === null || raw.filing_amount === undefined ? '' : raw.filing_amount
   }
 }
 
@@ -228,6 +234,8 @@ Page({
     accidentTypeLabel: '',
     progressDraft: '',
     progressChanged: false,
+    amountDraft: '',
+    amountChanged: false,
     savingProgress: false
   },
 
@@ -323,6 +331,8 @@ Page({
       videoCount: countMedia(media, 'videos'),
       progressDraft: form.case_progress || '',
       progressChanged: false,
+      amountDraft: amountText(form.filing_amount),
+      amountChanged: false,
       savingProgress: false
     })
     if (options.resetPolicies !== false) {
@@ -750,27 +760,51 @@ Page({
     })
   },
 
+  onAmountInput (event) {
+    if (this.data.role !== 38 || !this.data.submitted || this.data.savingProgress) return
+    const value = String(event.detail.value || '').trim()
+    this.setData({
+      amountDraft: value,
+      amountChanged: value !== amountText(this.data.form.filing_amount)
+    })
+  },
+
   async onSaveProgress () {
     if (this.data.savingProgress || this.data.role !== 38 || !this.data.submitted) return
     const value = String(this.data.progressDraft || '').trim()
     const current = this.data.form.case_progress || ''
-    if (value === current) {
-      this.setData({ progressDraft: current, progressChanged: false })
+    const amount = String(this.data.amountDraft || '').trim()
+    const savedAmount = amountText(this.data.form.filing_amount)
+    if (value === current && amount === savedAmount) {
+      this.setData({ progressDraft: current, amountDraft: savedAmount, progressChanged: false, amountChanged: false })
+      return
+    }
+    if (amount && !/^[0-9]{1,13}([.][0-9]{1,2})?$/.test(amount)) {
+      wx.showToast({
+        title: '立案金额须为非负数，整数最多13位，小数最多2位',
+        icon: 'none',
+        duration: 2500
+      })
       return
     }
     this.setData({ savingProgress: true })
     try {
-      const res = await api.saveProgress(this.data.form.id, value)
+      const res = await api.saveProgress(this.data.form.id, value, amount)
       const savedProgress = res && res.case_progress !== undefined && res.case_progress !== null
         ? String(res.case_progress)
         : value
+      const savedFilingAmount = res && res.filing_amount !== undefined ? res.filing_amount : amount
+      const nextAmount = amountText(savedFilingAmount)
       this.setData({
         progressDraft: savedProgress,
         progressChanged: false,
+        amountDraft: nextAmount,
+        amountChanged: false,
         savingProgress: false,
-        'form.case_progress': savedProgress
+        'form.case_progress': savedProgress,
+        'form.filing_amount': savedFilingAmount
       })
-      wx.showToast({ title: '案件进展已更新', icon: 'success', duration: 1600 })
+      wx.showToast({ title: '案件进展及立案金额已保存', icon: 'success', duration: 1600 })
     } catch (error) {
       this.setData({ savingProgress: false })
       this.showError(error, '更新案件进展失败')

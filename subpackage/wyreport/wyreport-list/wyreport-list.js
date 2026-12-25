@@ -47,10 +47,14 @@ function countActiveQuery (query) {
 function normalizeRows (rows) {
   return (Array.isArray(rows) ? rows : []).map(row => {
     const submitted = Boolean(Number(row.status))
+    const filingAmountText = row.filing_amount === null || row.filing_amount === undefined
+      ? ''
+      : Number(row.filing_amount).toFixed(2)
     return Object.assign({}, row, {
       _submitted: submitted,
       _status_text: submitted ? '已提交案件' : '暂存',
-      _type_name: api.typeName(row.insurance_type) || '-'
+      _type_name: api.typeName(row.insurance_type) || '-',
+      _filing_amount_text: filingAmountText
     })
   })
 }

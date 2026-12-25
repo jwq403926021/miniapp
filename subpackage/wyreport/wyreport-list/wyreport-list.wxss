@@ -164,6 +164,10 @@
   color: #8998ab;
 }
 
+.meta-label-amount {
+  width: 208rpx;
+}
+
 .meta-value {
   flex: 1;
   min-width: 0;

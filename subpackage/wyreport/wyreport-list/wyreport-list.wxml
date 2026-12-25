@@ -68,10 +68,16 @@
             <text class="meta-label">报案人</text>
             <text class="meta-value">{{item.reporter || '-'}}</text>
           </view>
-          <view class="meta-row">
-            <text class="meta-label">案件进展</text>
-            <text class="meta-value progress-preview">{{item.case_progress || '-'}}</text>
-          </view>
+          <block wx:if="{{role == 38}}">
+            <view class="meta-row">
+              <text class="meta-label meta-label-amount">立案金额（元）</text>
+              <text class="meta-value">{{item._filing_amount_text}}</text>
+            </view>
+            <view class="meta-row">
+              <text class="meta-label">案件进展</text>
+              <text class="meta-value progress-preview">{{item.case_progress || ''}}</text>
+            </view>
+          </block>
         </view>
 
         <view class="report-foot">

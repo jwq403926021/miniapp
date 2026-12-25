@@ -177,15 +177,16 @@ function saveCase (action, fields, files) {
 }
 
 /**
- * 更新已提交案件的进展。与 PC 端一致，使用 multipart/form-data
- * 提交 id 和 case_progress 两个字段。
+ * 更新已提交案件的进展及立案金额。与 PC 端一致，使用 multipart/form-data
+ * 提交 id、filing_amount 和 case_progress 三个字段。
  */
-function saveProgress (id, caseProgress) {
+function saveProgress (id, caseProgress, filingAmount) {
   const url = constants.domain + API_PREFIX + '/progress'
   const token = wx.getStorageSync('token') || ''
   const boundary = '----WuyueReportBoundary' + Date.now() + Math.floor(Math.random() * 100000)
   const fields = {
     id: id === null || id === undefined ? '' : String(id),
+    filing_amount: filingAmount === null || filingAmount === undefined ? '' : String(filingAmount),
     case_progress: caseProgress === null || caseProgress === undefined ? '' : String(caseProgress)
   }
 

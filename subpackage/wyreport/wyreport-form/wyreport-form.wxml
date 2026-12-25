@@ -195,26 +195,29 @@
       </view>
 
       <view class="form-row form-row-top">
-        <view class="form-label"><text class="required">*</text>事件经过</view>
+        <view class="form-label"><text class="required">*</text>出险经过</view>
         <view class="form-control">
-          <textarea wx:if="{{editable}}" class="form-textarea" value="{{form.accident_description}}" data-field="accident_description" maxlength="10000" auto-height disabled="{{busy}}" bindinput="onFieldInput" placeholder="请描述事件经过" placeholder-class="wr-placeholder"></textarea>
+          <view wx:if="{{editable && form.insurance_type == 2}}" class="glass-tip">请写明具体玻璃区域位置、数量</view>
+          <textarea wx:if="{{editable}}" class="form-textarea" value="{{form.accident_description}}" data-field="accident_description" maxlength="10000" auto-height disabled="{{busy}}" bindinput="onFieldInput" placeholder="请描述出险经过" placeholder-class="wr-placeholder"></textarea>
           <view wx:else class="readonly-block">{{form.accident_description || '-'}}</view>
         </view>
       </view>
     </view>
 
-    <view wx:if="{{submitted}}" class="wr-card form-card progress-card">
+    <view wx:if="{{role == 38 && submitted}}" class="wr-card form-card progress-card">
       <view class="section-head">
         <view class="section-bar"></view>
         <view class="section-title">案件进展</view>
       </view>
-      <block wx:if="{{role == 38}}">
-        <textarea class="progress-textarea" value="{{progressDraft}}" maxlength="2000" disabled="{{savingProgress}}" bindinput="onProgressInput" placeholder="填写最新案件进展，最多 2000 个字符" placeholder-class="wr-placeholder"></textarea>
-        <view class="progress-actions">
-          <button class="progress-save-btn" loading="{{savingProgress}}" disabled="{{savingProgress || !progressChanged}}" bindtap="onSaveProgress">保存进展</button>
-        </view>
-      </block>
-      <view wx:else class="progress-readonly">{{form.case_progress || '暂无进展'}}</view>
+      <textarea class="progress-textarea" value="{{progressDraft}}" maxlength="2000" disabled="{{savingProgress}}" bindinput="onProgressInput" placeholder="填写最新案件进展，最多 2000 个字符" placeholder-class="wr-placeholder"></textarea>
+      <view class="progress-subtitle">立案金额</view>
+      <view class="amount-control">
+        <input class="amount-input" type="digit" value="{{amountDraft}}" maxlength="20" disabled="{{savingProgress}}" bindinput="onAmountInput" placeholder="选填，最多两位小数" placeholder-class="wr-placeholder" />
+        <text class="amount-unit">元</text>
+      </view>
+      <view class="progress-actions">
+        <button class="progress-save-btn" loading="{{savingProgress}}" disabled="{{savingProgress || (!progressChanged && !amountChanged)}}" bindtap="onSaveProgress">保存进展及金额</button>
+      </view>
     </view>
 
     <view class="wr-card form-card media-card">
